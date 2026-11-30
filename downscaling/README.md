@@ -37,7 +37,7 @@ downscaled forcing remain to be tested.
 ## TopoPyScale pilot results
 
 All 168 pressure GRIBs for May 22–28 UTC are in
-`/hdd/snow_hydrology/hrrrak/icefield_domain/atms_levels`. The native-grid
+`/hdd/snow_hydrology/hrrrak/icefield_domain/atms_levels/tests/clfg_20260522-20260528`. The native-grid
 NetCDF `hrrrak_pressure_20260522-20260528.nc` contains 15 levels from 650 to
 1000 hPa and five variables with complete coverage on the 58 × 31 crop. The
 reusable workflow lives in `~/python/models/run_topopyscale/hrrrak`. The
