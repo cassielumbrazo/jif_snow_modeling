@@ -30,7 +30,7 @@ All five radar sites (DG1, TKG4, TKG3, TKG2, and C161) use the same workflow:
 - Prepare or reuse forcing with [the forcing script](scripts/prepare_radar_site_forcing.py) and run simulations with [the batch runner](scripts/run_radar_sites.py).
 
 Inputs, configurations, logs, and results remain outside this repository at
-`/home/cassie/python/models/run_snowpack/sites/<site>/`, where `<site>` is
+`/hdd/snow_hydrology/models/run_snowpack/sites/<site>/`, where `<site>` is
 `dg1`, `tkg4`, `tkg3`, `tkg2`, or `c161`. Each has raw and lapse-rate variants
 for WY2020–WY2026. Removing redundant repository folders does not remove those
 model files.

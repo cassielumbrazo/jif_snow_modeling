@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 FORCINGS = ('hrrrak', 'hrrrak_lapserate')
 START = '2019-10-01T05:00'
 END = '2026-09-29T04:00'
-MODEL_ROOT = Path('/home/cassie/python/models/run_snowpack/sites')
+MODEL_ROOT = Path('/hdd/snow_hydrology/models/run_snowpack/sites')
 
 
 def with_empty_column_guard(command):

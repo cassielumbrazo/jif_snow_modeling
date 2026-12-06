@@ -59,7 +59,7 @@ Extraction uses the containing stored UTM cell. Temperature alone is corrected:
 with time, so this correction uses each hour's value. The paired variants have
 identical relative humidity, wind, radiation, pressure, and precipitation.
 
-Files are under `/home/cassie/python/models/run_snowpack/sites/<site>/`.
+Files are under `/hdd/snow_hydrology/models/run_snowpack/sites/<site>/`.
 Each site's `input/{hrrrak,hrrrak_lapserate}_WY2020-WY2026/` contains matching
 SMET, SNO, and metadata JSON files, with one config per variant in `config/`.
 All ten configs use `EXPERIMENT = heatflux_soiltemp_zero`, `GEO_HEAT = 0`,
@@ -98,7 +98,7 @@ See [environment setup](envs/README.md) to recreate the environment.
    forcing. Choose the intended water-year variant rather than running all
    variants as a sequence.
 4. Run SNOWPACK separately using the model-run setup in
-   `/home/cassie/python/models/run_snowpack/sites/<site>/`.
+   `/hdd/snow_hydrology/models/run_snowpack/sites/<site>/`.
 5. Use the site `3_read_snowpack_output_*` notebooks for analysis. The MLD4
    notebook with `TKG4_MLD4_SWE` in its name compares both sites; TKG4 also has a
    `4_read_snowpack_output_other_files.ipynb` exploration notebook.
@@ -134,7 +134,7 @@ at import; it is a provenance snapshot, not a checksum list to maintain as the
 new workflows evolve.
 
 Superseded six-year model inputs and configurations are retained locally under
-`/home/cassie/python/models/run_snowpack/temporary/wy2025_setups/`. Existing
+`/hdd/snow_hydrology/models/run_snowpack/temporary/wy2025_setups/`. Existing
 TKG4 results are preserved for the historical pit/radar comparison notebooks.
 
 ## Visualization conventions

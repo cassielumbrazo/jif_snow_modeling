@@ -40,7 +40,7 @@ All 168 pressure GRIBs for May 22–28 UTC are in
 `/hdd/snow_hydrology/hrrrak/icefield_domain/atms_levels/tests/clfg_20260522-20260528`. The native-grid
 NetCDF `hrrrak_pressure_20260522-20260528.nc` contains 15 levels from 650 to
 1000 hPa and five variables with complete coverage on the 58 × 31 crop. The
-reusable workflow lives in `~/python/models/run_topopyscale/hrrrak`. The
+reusable workflow lives in `/hdd/snow_hydrology/models/run_topopyscale/hrrrak`. The
 adapter derives specific humidity from temperature, relative humidity, and
 pressure, and joins each profile with matching surface data.
 
@@ -72,7 +72,7 @@ hour, and then repeat the forcing comparison before extending to WY2026.
 ## WY2026 CLFG resolution test
 
 The detached campaign writes to
-`/home/cassie/python/models/run_topopyscale/icefield_domain/clfg_test`.
+`/hdd/snow_hydrology/models/run_topopyscale/icefield_domain/clfg_test`.
 It compares 1,000, 500, 250, 100, 50, and 20 m over the same 6 × 6 km window. Terrain
 horizons use a 3 km buffer on each side. Both notebooks use completed
 products as they become available.
@@ -96,7 +96,7 @@ Use the **JIF snow modeling** kernel to open
 They use the established SNOWPACK points for TKG2, TKG3, C161, TKG4, and DG1,
 with native HRRR-AK and the 1,000 m and 500 m terrain and forcing outputs.
 The notebooks read each validated product as it appears under
-`~/python/models/run_topopyscale/icefield_domain/WY2021`.
+`/hdd/snow_hydrology/models/run_topopyscale/icefield_domain/WY2021`.
 
 Both notebooks end with a site-versus-grid elevation table and save
 `outputs/radar_sites_grid_elevations_WY2021.csv`. The time-series notebook

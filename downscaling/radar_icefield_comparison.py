@@ -14,8 +14,8 @@ YEAR = 2021
 RESOLUTIONS = (1000, 500)
 NATIVE = 'Native HRRR-AK'
 RUN = Path(os.environ.get(
-    'JIF_RADAR_ICEFIELD_RUN', '/home/cassie/python/models/run_topopyscale/icefield_domain/WY2021'))
-MODEL = Path('/home/cassie/python/models/run_snowpack/sites')
+    'JIF_RADAR_ICEFIELD_RUN', '/hdd/snow_hydrology/models/run_topopyscale/icefield_domain/WY2021'))
+MODEL = Path('/hdd/snow_hydrology/models/run_snowpack/sites')
 SITES = ('TKG2', 'TKG3', 'C161', 'TKG4', 'DG1')
 SURFACE = RUN / 'surface_native.nc'
 

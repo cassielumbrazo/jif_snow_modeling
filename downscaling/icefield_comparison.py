@@ -9,7 +9,7 @@ import rasterio
 import xarray as xr
 
 RUN = Path(os.environ.get(
-    'JIF_TOPOPYSCALE_RUN', '/home/cassie/python/models/run_topopyscale/icefield_domain/clfg_test'))
+    'JIF_TOPOPYSCALE_RUN', '/hdd/snow_hydrology/models/run_topopyscale/icefield_domain/clfg_test'))
 ARCHIVE = Path('/hdd/snow_hydrology/hrrrak/icefield_domain/netcdf')
 MOSAIC = Path('/hdd/snow_hydrology/DEMs/ArcticDEM_edits/icefield_domain/jif_mosaic')
 SITE_FILE = Path(__file__).resolve().parents[1] / 'sites/clfg/site_info.txt'
