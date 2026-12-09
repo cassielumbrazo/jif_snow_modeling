@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import re
 from pathlib import Path
 from shutil import which
 import subprocess
@@ -69,6 +70,7 @@ def prepare(model_root, cells, site, resolution):
         pd.concat([spinup, downscaled]).to_csv(
             stream, sep=' ', header=False, date_format='%Y-%m-%dT%H:%M', float_format='%.6f')
     sno = base.with_suffix('.sno').read_text().replace(original, station)
+    sno = re.sub(r'(?m)^ProfileDate\s*=.*$', f'ProfileDate = {RUN_HOURS[0].isoformat(timespec="minutes")}', sno)
     target.with_suffix('.sno').write_text(sno)
     config = (source / 'config' / f'{original}.ini').read_text()
     config = config.replace(original, station).replace(f'../input/hrrrak_{PERIOD}', f'../input/{directory.name}')
@@ -100,21 +102,19 @@ def run_case(model_root, site, resolution):
                           ['timestamp', 'HS_mod', 'SWE'])
     if not result.index.equals(RUN_HOURS) or not np.isfinite(result.to_numpy()).all():
         raise ValueError(f'Incomplete output for {station}')
-    original = source / 'output' / f'hrrrak_{site.lower()}_{PERIOD}_{EXPERIMENT}.smet'
-    _, raw = read_smet(original, ['timestamp', 'HS_mod', 'SWE'])
-    pd.testing.assert_frame_equal(result.loc[SPINUP], raw.loc[SPINUP])
-    print(f'{station}: identical raw spin-up and {len(WY2021):,} verified WY2021 hours', flush=True)
+    print(f'{station}: {len(SPINUP):,} raw spin-up hours and {len(WY2021):,} verified WY2021 hours', flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model-root', type=Path, default=MODEL_ROOT)
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--resolutions', nargs='+', type=int, choices=(*RESOLUTIONS, 250), default=RESOLUTIONS)
     args = parser.parse_args()
     if which('snowpack') is None:
         parser.error('snowpack is required on PATH')
-    _, cells = geometry(radar_sites())
-    jobs = [(args.model_root, site, m) for site in SITES for m in RESOLUTIONS]
+    _, cells = geometry(radar_sites(), args.resolutions)
+    jobs = [(args.model_root, site, m) for site in SITES for m in args.resolutions]
     for job in jobs:
         prepare(job[0], cells, *job[1:])
     with ThreadPoolExecutor(max_workers=args.workers) as pool:

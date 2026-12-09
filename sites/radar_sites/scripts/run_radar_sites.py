@@ -7,13 +7,11 @@ import hashlib
 import shutil
 import re
 import pandas as pd
-from prepare_radar_site_forcing import read_smet, SITES
+from prepare_radar_site_forcing import END, PERIOD, START, read_smet, SITES
 import subprocess
 from datetime import datetime, timezone
 
 FORCINGS = ('hrrrak', 'hrrrak_lapserate')
-START = '2019-10-01T05:00'
-END = '2026-09-29T04:00'
 MODEL_ROOT = Path('/hdd/snow_hydrology/models/run_snowpack/sites')
 
 
@@ -31,7 +29,7 @@ def with_empty_column_guard(command):
 
 def run_one(job):
     site, forcing, root = job
-    station = f'{forcing}_{site}_WY2020-WY2026'
+    station = f'{forcing}_{site}_{PERIOD}'
     log_dir = root/site/'logs'
     log_dir.mkdir(exist_ok=True)
     log = log_dir/f'{station}.log'
@@ -71,7 +69,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     jobs = [(s, f, args.model_root) for s in args.sites for f in args.forcings]
     for s,f,r in jobs:
-        if not (r/s/'config'/f'{f}_{s}_WY2020-WY2026.ini').is_file():
+        if not (r/s/'config'/f'{f}_{s}_{PERIOD}.ini').is_file():
             raise FileNotFoundError((s,f))
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(run_one, jobs))

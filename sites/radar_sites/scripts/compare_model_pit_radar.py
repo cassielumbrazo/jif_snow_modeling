@@ -4,10 +4,10 @@ import csv
 import json
 import numpy as np
 import pandas as pd
-from prepare_radar_site_forcing import read_smet, load_prepared, MODEL_ROOT, PERIOD, SITES
+from prepare_radar_site_forcing import read_smet, MODEL_ROOT, PERIOD, SITES, START, END
 
 FORCINGS = ('hrrrak', 'hrrrak_lapserate')
-RADAR_ROOT = Path('/hdd/snow_hydrology/JIF_radar')
+RADAR_ROOT = Path('/hdd/snow_hydrology/jif_data/jif_radar')
 # Exact radar dates for the other sites are absent from the source CSV.
 RADAR_WINDOWS = {s: ('2021-07-09', '2021-07-16') for s in SITES}
 RADAR_WINDOWS['tkg4'] = ('2021-07-13', '2021-07-14')
@@ -43,7 +43,7 @@ def load_pits(root=RADAR_ROOT):
 def load_models(root=MODEL_ROOT, *, runs=None):
     """Load case names mapped to (filename period, final valid hour)."""
     if runs is None:
-        runs = {forcing: (PERIOD, '2026-09-29T04:00') for forcing in FORCINGS}
+        runs = {forcing: (PERIOD, END) for forcing in FORCINGS}
     models, audit = {}, []
     for site in SITES:
         for forcing, (period, end) in runs.items():
@@ -59,16 +59,23 @@ def load_models(root=MODEL_ROOT, *, runs=None):
                 raise ValueError(f'Review SWE units in {path}')
             # Raw HS_mod is cm; raw SWE is kg/m² = mm water equivalent.
             frame = frame.rename(columns={'HS_mod':'depth_cm', 'SWE':'swe_mm'})
-            expected = pd.date_range('2019-10-01T05:00', end, freq='h')
+            start = START if period == PERIOD else '2019-10-01T05:00'
+            expected = pd.date_range(start, end, freq='h')
             missing = expected.difference(frame.index)
             if len(missing) or frame.index.min()!=expected.min() or frame.index.max()!=expected.max():
                 raise ValueError(f'Incomplete model output: {path}; {len(missing)} missing hours')
             if frame.isna().any().any():
                 raise ValueError(f'Missing output values: {path}')
             models[(site,forcing)] = frame
+            log_path = Path(root)/site/'logs'/f'{forcing}_{site}_{period}.json'
+            if log_path.is_file():
+                status = json.loads(log_path.read_text())
+                guarded = bool(status.get('guard') or status.get('numerical_guard'))
+            else:
+                guarded = site in {'tkg4', 'dg1'} and forcing.startswith('topopyscale_')
             audit.append(dict(site=site, forcing=forcing, start_UTC=frame.index.min(),
                               end_UTC=frame.index.max(), rows=len(frame), path=str(path),
-                              numerical_guard='Empty-column LayerToLayer guard' if site in {'tkg4','dg1'} and forcing in {'hrrrak', 'topopyscale_1000m', 'topopyscale_500m'} else 'None'))
+                              numerical_guard='Empty-column LayerToLayer guard' if guarded else 'None'))
     return models, pd.DataFrame(audit)
 
 

@@ -26,7 +26,8 @@ def radar_sites():
     records = []
     for site in SITES:
         name = site.lower()
-        path = MODEL / name / 'input/hrrrak_WY2020-WY2026' / f'hrrrak_{name}_WY2020-WY2026.json'
+        period = 'WY2019-WY2026'
+        path = MODEL / name / 'input' / f'hrrrak_{period}' / f'hrrrak_{name}_{period}.json'
         meta = json.loads(path.read_text())
         lon, lat = meta['longitude'], meta['latitude']
         x, y = transform.transform(lon, lat)
@@ -36,7 +37,7 @@ def radar_sites():
     return pd.DataFrame(records).set_index('site')
 
 
-def geometry(sites):
+def geometry(sites, resolutions=RESOLUTIONS):
     """Return grid edges and containing site-cell lookup, including source elevations."""
     layouts = {}
     rows = []
@@ -53,7 +54,7 @@ def geometry(sites):
             i, j = index(y, sy), index(x, sx)
             values = ds.orog.isel(y=i, x=j).values
             rows.append(site_cell(site, row, NATIVE, i, j, None, values))
-    for m in RESOLUTIONS:
+    for m in resolutions:
         track = RUN / f'{m}m/terrain.nc'
         if not track.is_file():
             continue

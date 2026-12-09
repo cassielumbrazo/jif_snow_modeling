@@ -4,8 +4,6 @@ import argparse
 import configparser
 import json
 import re
-import shlex
-import sys
 
 import numpy as np
 import pandas as pd
@@ -13,11 +11,13 @@ from pyproj import CRS, Transformer
 import xarray as xr
 
 HRRR = Path('/hdd/snow_hydrology/hrrrak/icefield_domain/netcdf/hrrrak_f567_WY2020-WY2026_utm.nc')
-PITS = Path('/hdd/snow_hydrology/JIF_radar/jif_snow_pit_sites_2021.csv')
+PITS = Path('/hdd/snow_hydrology/jif_data/jif_radar/jif_snow_pit_sites_2021.csv')
 MODEL_ROOT = Path('/hdd/snow_hydrology/models/run_snowpack/sites')
 TEMPLATES = Path(__file__).resolve().parents[1] / 'templates'
 TEMPLATE = TEMPLATES / 'empty_profile.sno'
-PERIOD = 'WY2020-WY2026'
+PERIOD = 'WY2019-WY2026'
+START = '2018-10-01T00:00'
+END = '2026-09-30T23:00'
 SITES = ('tkg2', 'tkg3', 'c161', 'tkg4', 'dg1')
 FIELDS = ['TA', 'RH', 'VW', 'DW', 'ISWR', 'ILWR', 'PSUM', 'PS']
 VARIABLES = ['temp', 'rh', '10u', '10v', 'swrad', 'lwrad', 'precip_rate', 'pressure', 'orog']
@@ -90,36 +90,10 @@ def prepare(site, output_root=MODEL_ROOT, hrrr=HRRR, pits=PITS, lapse_rate=0.006
         return summary, raw, corrected
     if any(p.exists() for p in products):
         raise FileExistsError('Incomplete existing setup; review it or choose another output root.')
-    inventory = pd.read_csv(pits).set_index('site_id', verify_integrity=True)
-    pit = inventory.loc[site.upper()]
-    if 'northing_outside_study_area' in str(pit.quality_flags):
-        raise ValueError('Review flagged pit coordinates first')
-    east, north, elevation = map(float, (pit.east, pit.north, pit.elevation_m))
-    if not np.isfinite([east, north, elevation, lapse_rate]).all() or lapse_rate < 0:
-        raise ValueError('Invalid coordinates, elevation, or lapse rate')
-    lon, lat = Transformer.from_crs(32608, 4326, always_xy=True).transform(east, north)
-    slope = 0.0
-    if site == 'tkg4':
-        # Preserve the established model point rather than moving to the pit.
-        lat, lon, elevation, slope = 58.63447, -134.23708, 1120.0, 38.0
-        east, north = Transformer.from_crs(4326, 32608, always_xy=True).transform(lon, lat)
-    site_metadata = dict(
-        pit_date=str(pit.pit_date),
-        quality_flags='' if pd.isna(pit.quality_flags) else str(pit.quality_flags),
-        datum='Pit horizontal datum provisionally EPSG:32608; vertical datum unconfirmed',
-        pit_source=str(pits),
-        coordinate_source='Existing TKG4 model point' if site == 'tkg4' else '2021 pit inventory',
+    raise FileNotFoundError(
+        'The continuous radar campaign prepares these inputs. Run '
+        '/hdd/snow_hydrology/models/run_snowpack/sites/run_radar_native_WY2019-WY2026.py'
     )
-    summary, raw, corrected = prepare_point(
-        site, output_root, hrrr, site_metadata, east=east, north=north, elevation=elevation,
-        lat=lat, lon=lon, slope=slope, lapse_rate=lapse_rate,
-    )
-    run_script = Path(output_root)/site/'run_WY2020-WY2026.sh'
-    command = [sys.executable, str(Path(__file__).resolve().with_name('run_radar_sites.py')),
-               '--model-root', str(Path(output_root).resolve()), '--sites', site, '--workers', '2']
-    run_script.write_text('#!/usr/bin/env bash\nset -euo pipefail\nexec '+shlex.join(command)+'\n')
-    run_script.chmod(0o755)
-    return summary, raw, corrected
 
 
 def prepare_point(site, output_root, hrrr, site_metadata, *, east, north, elevation, lat, lon,

@@ -12,7 +12,7 @@
   site IDs, coordinates, elevation differences, and per-cell eligibility counts.
   The editable May 2021 timestamp is illustrative until survey dates are known.
 
-Source data are stored outside Git at `/hdd/snow_hydrology/JIF_radar`.
+Source data are stored outside Git at `/hdd/snow_hydrology/jif_data/jif_radar`.
 The initial inventory on 2026-10-28 is:
 
 | File | Size (bytes) | Role |
